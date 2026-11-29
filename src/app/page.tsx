@@ -25,6 +25,27 @@ const FEATURED: { title: string; proof?: string; note: string }[] = [
   { title: "Palimpsest", note: "CLI" },
 ];
 
+const AI_POLICY_URL = "https://github.com/Anikhet/prunecss/blob/main/AI_POLICY.md";
+
+/** Long-form writing that lives in project repos, newest first. */
+const WRITING_SAMPLES = [
+  {
+    title: "Benchmarking prunecss against PurgeCSS: correctness before speed",
+    href: "https://github.com/Anikhet/prunecss/blob/main/BENCHMARKS.md",
+    date: "Nov 2026",
+  },
+  {
+    title: "How prunecss decides which CSS can never match",
+    href: "https://github.com/Anikhet/prunecss/blob/main/ARCHITECTURE.md",
+    date: "Nov 2026",
+  },
+  {
+    title: "Why a breadboard is the hardest surface for a clicking agent",
+    href: "https://github.com/Anikhet/protoboard#readme",
+    date: "Aug 2026",
+  },
+];
+
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 const link = "underline decoration-[var(--line)] decoration-1 underline-offset-[5px] transition-colors hover:decoration-[var(--accent)]";
 
@@ -73,6 +94,18 @@ export default function Home() {
               {clover.company}
             </a>
             . Mostly agents, and the evals that prove they work.
+          </p>
+          <p>
+            On my own I shipped{" "}
+            <a href="https://github.com/Anikhet/prunecss" {...ext} className={`text-[var(--fg)] ${link}`}>
+              prunecss
+            </a>
+            , a Rust alternative to PurgeCSS that went from first commit to crates.io in three days. I write code with
+            AI and{" "}
+            <a href={AI_POLICY_URL} {...ext} className={`text-[var(--fg)] ${link}`}>
+              say how
+            </a>
+            .
           </p>
           <p>
             Off the clock I point a telescope at Saturn and{" "}
@@ -172,6 +205,17 @@ export default function Home() {
         <section className="mt-16">
           <Heading>Writing</Heading>
           <ul className="space-y-3">
+            {WRITING_SAMPLES.map((w) => (
+              <li key={w.title}>
+                <a href={w.href} {...ext} className="group flex items-start gap-3.5">
+                  <GitHubIcon className="mt-1 h-3.5 w-3.5 shrink-0 text-[var(--muted)] transition-colors group-hover:text-[var(--accent)]" />
+                  <span className="min-w-0 flex-1">
+                    <span className={`text-[var(--fg)] ${link}`}>{w.title}</span>
+                  </span>
+                  <span className="mt-0.5 shrink-0 text-xs tabular-nums text-[var(--muted)]">{w.date}</span>
+                </a>
+              </li>
+            ))}
             {writing.map((w) => (
               <li key={w.title}>
                 <a href={w.url} {...ext} className="group flex items-start gap-3.5">
