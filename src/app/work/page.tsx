@@ -40,14 +40,14 @@ export default function WorkPage() {
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">{g.blurb}</p>
           </div>
-          <ul className={g.id === "earlier" ? "space-y-4" : "space-y-6"}>
+          <ul className="space-y-6">
             {g.projects.map((p) => (
               <ProjectRow
                 key={p.title}
                 title={p.title}
                 href={p.link || undefined}
                 description={p.description}
-                note={g.id === "earlier" ? undefined : p.tags.slice(0, 2).join(" · ")}
+                note={p.tags.slice(0, 2).join(" · ")}
               />
             ))}
           </ul>

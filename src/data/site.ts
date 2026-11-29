@@ -18,7 +18,6 @@ export const PROJECT_CATEGORIES = [
   { id: "ai", title: "AI and agents", blurb: "Agents that use real tools, and AI systems that do real work." },
   { id: "apps", title: "Apps", blurb: "Products for everyday people, on the web and in the App Store." },
   { id: "games", title: "Games and simulations", blurb: "3D worlds, physics, and cars that learn to drive." },
-  { id: "earlier", title: "Earlier", blurb: "Learning projects from when I was starting out." },
 ] as const;
 
 /** Long-form writing that lives in project repos, newest first. */
