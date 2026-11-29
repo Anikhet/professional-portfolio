@@ -15,20 +15,25 @@ const LINKS = [
   { label: "Medium", href: "https://medium.com/@anikhetmulky", Icon: MediumIcon },
 ];
 
-/** The personal projects shown on the homepage, in order. `proof` is the bold fact on the right, `note` follows it. */
-const FEATURED: { title: string; proof?: string; note: string }[] = [
-  { title: "prunecss", proof: "9× faster", note: "than PurgeCSS" },
-  { title: "Protoboard", note: "WebMCP" },
-  { title: "OutFan", note: "Coming soon" },
-  { title: "Snoozy", note: "iOS app" },
-  { title: "syslog-triage", note: "Go + Python" },
-  { title: "Palimpsest", note: "CLI" },
+/** Homepage projects, in order: a short line, plus a bold proof and a note shown on the right. */
+const FEATURED: { title: string; short: string; proof?: string; note: string }[] = [
+  { title: "prunecss", short: "Removes unused CSS. A Rust alternative to PurgeCSS.", proof: "9× faster", note: "than PurgeCSS" },
+  { title: "Protoboard", short: "A breadboard simulator AI agents can build circuits on.", note: "WebMCP" },
+  { title: "OutFan", short: "Live multiplayer trivia for iOS and Android.", note: "Coming soon" },
+  { title: "Snoozy", short: "Bedtime stories in a parent's own voice.", note: "iOS app" },
+  { title: "syslog-triage", short: "Turns noisy logs into a few explained alerts.", note: "Go + Python" },
+  { title: "Palimpsest", short: "English subtitles for any video.", note: "CLI" },
 ];
 
 const AI_POLICY_URL = "https://github.com/Anikhet/prunecss/blob/main/AI_POLICY.md";
 
 /** Long-form writing that lives in project repos, newest first. */
 const WRITING_SAMPLES = [
+  {
+    title: "How I write code with AI",
+    href: AI_POLICY_URL,
+    date: "Nov 2026",
+  },
   {
     title: "Benchmarking prunecss against PurgeCSS: correctness before speed",
     href: "https://github.com/Anikhet/prunecss/blob/main/BENCHMARKS.md",
@@ -61,10 +66,12 @@ const years = (date: string) => {
 
 export default function Home() {
   const clover = experience[0];
+  const peeker = experience[1];
+  const peekerUrl = "url" in peeker && peeker.url ? peeker.url : undefined;
   const products = "products" in clover && clover.products ? clover.products : [];
-  const featured = FEATURED.flatMap(({ title, proof, note }) => {
+  const featured = FEATURED.flatMap(({ title, short, proof, note }) => {
     const p = projects.find((x) => x.title === title);
-    return p ? [{ ...p, proof, note }] : [];
+    return p ? [{ ...p, short, proof, note }] : [];
   });
 
   return (
@@ -89,29 +96,23 @@ export default function Home() {
         {/* About */}
         <section className="mt-10 space-y-4 leading-relaxed text-[var(--soft)]">
           <p>
-            I build AI products at{" "}
+            Hi, I&apos;m Anikhet, and I like building things. I&apos;m a software engineer at{" "}
             <a href={clover.url} {...ext} className={`text-[var(--fg)] ${link}`}>
               {clover.company}
             </a>
-            . Mostly agents, and the evals that prove they work.
+            , where I work on AI products, mostly agents and the evals that check they actually work. Before that, I
+            was an AI engineering co-op at{" "}
+            <a href={peekerUrl} {...ext} className={`text-[var(--fg)] ${link}`}>
+              {peeker.company}
+            </a>{" "}
+            and did my MS in Computer Science at RIT.
           </p>
           <p>
-            On my own I shipped{" "}
-            <a href="https://github.com/Anikhet/prunecss" {...ext} className={`text-[var(--fg)] ${link}`}>
-              prunecss
-            </a>
-            , a Rust alternative to PurgeCSS. I write code with AI and{" "}
-            <a href={AI_POLICY_URL} {...ext} className={`text-[var(--fg)] ${link}`}>
-              say how
-            </a>
-            .
-          </p>
-          <p>
-            Off the clock I point a telescope at Saturn and{" "}
+            Outside of work, I enjoy visual astronomy (
             <Link href="/frames" className={`text-[var(--fg)] ${link}`}>
-              photograph what I find
+              some of my shots
             </Link>
-            .
+            ), video games, and making music in FL Studio. Always happy to chat about any of it.
           </p>
         </section>
 
@@ -150,7 +151,7 @@ export default function Home() {
                         {p.note}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-sm leading-relaxed text-[var(--soft)]">{p.description}</p>
+                    <p className="mt-0.5 text-sm leading-relaxed text-[var(--soft)]">{p.short}</p>
                   </div>
                 </li>
               );
