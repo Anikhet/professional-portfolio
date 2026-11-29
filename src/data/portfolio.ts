@@ -1,6 +1,6 @@
 /**
  * Portfolio content: profile, jobs, projects, writing and games.
- * Projects are listed newest and strongest first; the homepage picks its own subset in src/app/page.tsx.
+ * Projects are listed newest and strongest first within each category (see PROJECT_CATEGORIES in site.ts); the homepage picks its own subset in src/app/page.tsx.
  * A project with an empty link has nothing public to link to yet.
  */
 export const portfolioData = {
@@ -46,6 +46,7 @@ export const portfolioData = {
   projects: [
     {
       title: "prunecss",
+      category: "tools",
       description: "A Rust alternative to PurgeCSS, published on crates.io. It scans HTML, JSX, Vue and Svelte for the class names you use and removes CSS that can never match: 5–24× faster than the PurgeCSS CLI in its benchmarks, with no wrongly removed rules on any test corpus.",
       link: "https://github.com/Anikhet/prunecss",
       tags: [
@@ -57,6 +58,7 @@ export const portfolioData = {
     },
     {
       title: "Protoboard",
+      category: "ai",
       description: "A breadboard you and an AI agent build real circuits on, through WebMCP tools. A real circuit solver runs underneath, so the agent can measure its 555 timer at 2.01 Hz and tune it to 4.00 Hz.",
       link: "https://protoboard-kappa.vercel.app",
       repo: "https://github.com/Anikhet/protoboard",
@@ -70,6 +72,7 @@ export const portfolioData = {
     },
     {
       title: "OutFan",
+      category: "apps",
       description: "A native trivia app for iOS and Android with live multiplayer rooms on its own WebSocket server. Claude researches and writes the questions with cited sources, and a second pass fact-checks them.",
       link: "",
       tags: [
@@ -83,6 +86,7 @@ export const portfolioData = {
     },
     {
       title: "Snoozy",
+      category: "apps",
       description: "Personalized bedtime stories read aloud in a parent's own cloned voice, even when they can't be there.",
       link: "https://apps.apple.com/in/app/snoozy-ai-bedtime-stories/id6768956602",
       tags: [
@@ -95,6 +99,7 @@ export const portfolioData = {
     },
     {
       title: "syslog-triage",
+      category: "tools",
       description: "Turns 50,000 noisy log lines a day into a few explained alerts. Go groups the logs into templates, Python flags the odd ones, and a LangGraph agent explains what probably broke.",
       link: "https://github.com/Anikhet/syslog-triage",
       tags: [
@@ -107,6 +112,7 @@ export const portfolioData = {
     },
     {
       title: "Palimpsest",
+      category: "tools",
       description: "English subtitles for any video. Whisper transcribes and translates the speech; OCR mode reads subtitles burned into the picture and covers them with the translation.",
       link: "https://github.com/Anikhet/palimpsest",
       tags: [
@@ -118,6 +124,7 @@ export const portfolioData = {
     },
     {
       title: "Logtales",
+      category: "games",
       description: "A multiplayer 3D physics game in the browser: race friends on a boulder course, or survive the floor-is-lava mode.",
       link: "https://logtales.vercel.app",
       tags: [
@@ -129,6 +136,7 @@ export const portfolioData = {
     },
     {
       title: "GTA Punjab",
+      category: "games",
       description: "A stylized 3D browser sandbox set in a fictional Punjab town: drive a jeep, explore the market and fields, and finish a four-stop delivery route.",
       link: "https://gta-punjab.vercel.app",
       tags: [
@@ -138,6 +146,7 @@ export const portfolioData = {
     },
     {
       title: "Drip",
+      category: "apps",
       description: "AI streetwear stylist: brain-dump your closet, pick a micro-tribe and occasion, get a head-to-toe fit built mostly from what you own.",
       link: "https://github.com/Anikhet",
       tags: [
@@ -150,6 +159,7 @@ export const portfolioData = {
     },
     {
       title: "DevInterview.AI",
+      category: "ai",
       description: "AI mock-interview studio with a live avatar interviewer that tracks your face and lip-syncs its replies in real time.",
       link: "https://github.com/Anikhet",
       tags: [
@@ -162,6 +172,7 @@ export const portfolioData = {
     },
     {
       title: "AstroAgent",
+      category: "ai",
       description: "Point your phone at the sky and an AI tells you what you're looking at, using real ephemeris data to answer natural-language questions about the night sky.",
       link: "https://www.tella.tv/video/astroagent-18yh",
       tags: [
@@ -173,6 +184,7 @@ export const portfolioData = {
     },
     {
       title: "Racing Car Reinforcement Learning",
+      category: "games",
       description: "Autonomous cars learn to navigate a race track through neuroevolution, with real-time physics and 5-sensor raycasting.",
       link: "https://github.com/Anikhet/pytorch-tutorial/tree/main/racing_car_rl",
       tags: [
@@ -185,6 +197,7 @@ export const portfolioData = {
     },
     {
       title: "Discord Knowledge Bot",
+      category: "ai",
       description: "Production-grade Q&A Discord bot using RAG with GPT-4o and OpenAI embeddings.",
       link: "https://github.com/Anikhet",
       tags: [
@@ -197,6 +210,7 @@ export const portfolioData = {
     },
     {
       title: "MicroCart",
+      category: "earlier",
       description: "Microservices-based e-commerce platform with server-side rendering and scalable GraphQL APIs.",
       link: "https://github.com/Anikhet",
       tags: [
@@ -209,6 +223,7 @@ export const portfolioData = {
     },
     {
       title: "Apify Web Scraper",
+      category: "earlier",
       description: "A powerful web scraper built with Apify.",
       link: "https://peeker-apify.vercel.app/",
       tags: [
@@ -219,6 +234,7 @@ export const portfolioData = {
     },
     {
       title: "Distance Visualizer",
+      category: "earlier",
       description: "Visualizing distances using MapGL.",
       link: "https://map-wanderer-visualizer.vercel.app/",
       tags: [
@@ -229,6 +245,7 @@ export const portfolioData = {
     },
     {
       title: "ROI Calculator",
+      category: "earlier",
       description: "Calculate Return on Investment easily.",
       link: "https://roi-calculator-kohl.vercel.app/",
       tags: [
@@ -239,6 +256,7 @@ export const portfolioData = {
     },
     {
       title: "AirBnb Clone",
+      category: "earlier",
       description: "A full-stack clone of AirBnb.",
       link: "https://roomie-three.vercel.app/",
       tags: [
