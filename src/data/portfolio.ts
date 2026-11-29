@@ -22,7 +22,7 @@ Currently pursuing my Master’s in Computer Science at RIT, I’m looking to jo
     /** Portrait for the editorial front page (a real photo, not the memoji). */
     editorialPortrait: "/photo-sunset-boat.jpeg",
     /** Location line used in the Swiss contact section */
-    location: "Rochester, NY · open to remote",
+    location: "Newark, CA",
     /** Editorial headline for the About section (highlight phrase rendered in accent) */
     aboutHeadline:
       "I build robust full-stack products with AI at the core, from neuroevolution race-cars to production agents.",
@@ -85,6 +85,19 @@ Currently pursuing my Master’s in Computer Science at RIT, I’m looking to jo
       location: "Remote, US",
       date: "Oct 2025 - Present",
       url: "https://cloverlabs.ai/",
+      /** Company products worked on in this role (not personal projects). */
+      products: [
+        {
+          name: "Echos",
+          url: "https://tryechos.com/",
+          description: "AI content engine that generates short-form video and auto-publishes it across social platforms.",
+        },
+        {
+          name: "Red Rover",
+          url: "https://tryredrover.com/",
+          description: "AI agents that automate Reddit engagement, SEO, and reputation management for brands.",
+        },
+      ],
     },
     {
       role: "Software & AI Engineering Co-op",
@@ -116,18 +129,26 @@ Currently pursuing my Master’s in Computer Science at RIT, I’m looking to jo
   ],
   projects: [
     {
-      title: "Echos",
-      description: "AI content engine that generates short-form video and auto-publishes it across social platforms, backed by scrapers and workflow automation.",
-      image: "/echos.png",
-      link: "https://tryechos.com/",
-      tags: ["Next.js", "Hono", "Supabase", "AI Video", "Automation"],
+      title: "prunecss",
+      description: "A Rust alternative to PurgeCSS, published on crates.io. It scans HTML, JSX, Vue and Svelte for the class names you use and removes CSS that can never match: 5–24× faster than the PurgeCSS CLI in its benchmarks, with no wrongly removed rules on any test corpus.",
+      image: "",
+      link: "https://github.com/Anikhet/prunecss",
+      tags: ["Rust", "CLI", "CSS", "Performance"],
     },
     {
-      title: "Red Rover",
-      description: "AI-driven 'Reddit Operating System': agents that automate engagement, SEO, and reputation management to grow brand presence.",
-      image: "/redrover.png",
-      link: "https://tryredrover.com/",
-      tags: ["AI Agents", "SEO", "Automation", "Reddit API", "Next.js"],
+      title: "Protoboard",
+      description: "A breadboard you and an AI agent build real circuits on, through WebMCP tools. A real circuit solver runs underneath, so the agent can measure its 555 timer at 2.01 Hz and tune it to 4.00 Hz.",
+      image: "",
+      link: "https://protoboard-kappa.vercel.app",
+      repo: "https://github.com/Anikhet/protoboard",
+      tags: ["WebMCP", "AI Agents", "TypeScript", "React", "Circuit simulation"],
+    },
+    {
+      title: "OutFan",
+      description: "A native trivia app for iOS and Android with live multiplayer rooms on its own WebSocket server. Claude researches and writes the questions with cited sources, and a second pass fact-checks them.",
+      image: "",
+      link: "",
+      tags: ["React Native", "Expo", "WebSockets", "Supabase", "Claude", "MCP"],
     },
     {
       title: "Snoozy",
@@ -135,6 +156,34 @@ Currently pursuing my Master’s in Computer Science at RIT, I’m looking to jo
       image: "/snoozy.png",
       link: "https://apps.apple.com/in/app/snoozy-ai-bedtime-stories/id6768956602",
       tags: ["React Native", "Expo", "LLM", "Voice Cloning", "Node.js"],
+    },
+    {
+      title: "syslog-triage",
+      description: "Turns 50,000 noisy log lines a day into a few explained alerts. Go groups the logs into templates, Python flags the odd ones, and a LangGraph agent explains what probably broke.",
+      image: "",
+      link: "https://github.com/Anikhet/syslog-triage",
+      tags: ["Go", "Python", "Redis", "LangGraph", "AI Agents"],
+    },
+    {
+      title: "Palimpsest",
+      description: "English subtitles for any video. Whisper transcribes and translates the speech; OCR mode reads subtitles burned into the picture and covers them with the translation.",
+      image: "",
+      link: "https://github.com/Anikhet/palimpsest",
+      tags: ["Python", "Whisper", "OCR", "ffmpeg"],
+    },
+    {
+      title: "Logtales",
+      description: "A multiplayer 3D physics game in the browser: race friends on a boulder course, or survive the floor-is-lava mode.",
+      image: "",
+      link: "https://logtales.vercel.app",
+      tags: ["Three.js", "React Three Fiber", "Rapier", "PartyKit"],
+    },
+    {
+      title: "GTA Punjab",
+      description: "A stylized 3D browser sandbox set in a fictional Punjab town: drive a jeep, explore the market and fields, and finish a four-stop delivery route.",
+      image: "",
+      link: "https://gta-punjab.vercel.app",
+      tags: ["Three.js", "TypeScript"],
     },
     {
       title: "Drip",

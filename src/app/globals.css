@@ -497,3 +497,29 @@ html[data-editorial-theme="night"] .editorial {
     radial-gradient(ellipse at center, transparent 50%, rgba(255, 255, 255, 0.4) 100%),
     linear-gradient(to bottom, transparent 70%, rgba(255, 255, 255, 0.7) 100%);
 }
+
+/* Homepage palette: Saturn gold on warm paper (day) / on a blue-black night sky (night).
+   Theme comes from html[data-editorial-theme], set before paint in layout.tsx. */
+.home {
+  --accent: #946515;
+  --bg: #fbfaf7;
+  --card: #f3f1ec;
+  --fg: #1c1b19;
+  --hover: #f1eee7;
+  --line: #e4e0d7;
+  --muted: #8a867d;
+  --soft: #4d4a44;
+}
+html[data-editorial-theme="night"] .home {
+  --accent: #e2b45e;
+  --bg: #0c0d11;
+  --card: #13151a;
+  --fg: #ece8df;
+  --hover: #15171d;
+  --line: #262830;
+  --muted: #7f7b72;
+  --soft: #b3aea4;
+}
+.home ::selection {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
