@@ -100,8 +100,7 @@ export default function Home() {
             <a href="https://github.com/Anikhet/prunecss" {...ext} className={`text-[var(--fg)] ${link}`}>
               prunecss
             </a>
-            , a Rust alternative to PurgeCSS that went from first commit to crates.io in three days. I write code with
-            AI and{" "}
+            , a Rust alternative to PurgeCSS. I write code with AI and{" "}
             <a href={AI_POLICY_URL} {...ext} className={`text-[var(--fg)] ${link}`}>
               say how
             </a>
