@@ -1,11 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
+import { NAV, WRITING_SAMPLES } from "@/data/site";
 import ThemeButton from "@/components/home/theme-button";
-import { EmailIcon, GitHubIcon, LinkedInIcon, MediumIcon, XIcon, linkIcon } from "@/components/home/brand";
+import ProjectRow from "@/components/home/project-row";
+import { EmailIcon, GitHubIcon, LinkedInIcon, MediumIcon, XIcon } from "@/components/home/brand";
 
-const { profile, experience, projects, writing } = portfolioData;
+const { profile, experience, projects } = portfolioData;
 
 const LINKS = [
   { label: "Email", href: "mailto:animulky@gmail.com", Icon: EmailIcon },
@@ -25,37 +27,20 @@ const FEATURED: { title: string; short: string; proof?: string; note: string }[]
   { title: "Palimpsest", short: "English subtitles for any video.", note: "CLI" },
 ];
 
-const AI_POLICY_URL = "https://github.com/Anikhet/prunecss/blob/main/AI_POLICY.md";
-
-/** Long-form writing that lives in project repos, newest first. */
-const WRITING_SAMPLES = [
-  {
-    title: "How I write code with AI",
-    href: AI_POLICY_URL,
-    date: "Nov 2026",
-  },
-  {
-    title: "Benchmarking prunecss against PurgeCSS: correctness before speed",
-    href: "https://github.com/Anikhet/prunecss/blob/main/BENCHMARKS.md",
-    date: "Nov 2026",
-  },
-  {
-    title: "How prunecss decides which CSS can never match",
-    href: "https://github.com/Anikhet/prunecss/blob/main/ARCHITECTURE.md",
-    date: "Nov 2026",
-  },
-  {
-    title: "Why a breadboard is the hardest surface for a clicking agent",
-    href: "https://github.com/Anikhet/protoboard#readme",
-    date: "Aug 2026",
-  },
-];
-
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 const link = "underline decoration-[var(--line)] decoration-1 underline-offset-[5px] transition-colors hover:decoration-[var(--accent)]";
 
 function Heading({ children }: { children: React.ReactNode }) {
   return <h2 className="mb-4 text-sm text-[var(--muted)]">{children}</h2>;
+}
+
+function MoreLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className="group mt-6 inline-flex items-center gap-1 text-sm text-[var(--muted)] hover:text-[var(--fg)]">
+      {children}
+      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+    </Link>
+  );
 }
 
 /** "Oct 2025 - Present" -> "2025 – now" */
@@ -75,7 +60,7 @@ export default function Home() {
   });
 
   return (
-    <div className="home min-h-screen bg-[var(--bg)] text-[15px] text-[var(--fg)] antialiased">
+    <div className="min-h-screen text-[15px]">
       <main className="mx-auto max-w-[36rem] px-5 pb-20 pt-14 sm:pt-24">
         {/* Header */}
         <header className="flex items-start justify-between">
@@ -132,35 +117,18 @@ export default function Home() {
         <section className="mt-16">
           <Heading>Projects</Heading>
           <ul className="space-y-5">
-            {featured.map((p) => {
-              const brand = p.link ? linkIcon(p.link) : null;
-              return (
-                <li key={p.title}>
-                  <div>
-                    <div className="flex items-baseline justify-between gap-3">
-                      {p.link ? (
-                        <a href={p.link} {...ext} className={`font-medium ${link}`}>
-                          {p.title}
-                        </a>
-                      ) : (
-                        <span className="font-medium">{p.title}</span>
-                      )}
-                      <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-[var(--muted)]">
-                        {brand && <brand.Icon className="h-3 w-3" />}
-                        {p.proof && <span className="font-semibold text-[var(--fg)]">{p.proof}</span>}
-                        {p.note}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-sm leading-relaxed text-[var(--soft)]">{p.short}</p>
-                  </div>
-                </li>
-              );
-            })}
+            {featured.map((p) => (
+              <ProjectRow
+                key={p.title}
+                title={p.title}
+                href={p.link || undefined}
+                description={p.short}
+                proof={p.proof}
+                note={p.note}
+              />
+            ))}
           </ul>
-          <Link href="/work" className="group mt-6 inline-flex items-center gap-1 text-sm text-[var(--muted)] hover:text-[var(--fg)]">
-            All projects
-            <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </Link>
+          <MoreLink href="/work">All projects</MoreLink>
         </section>
 
         {/* Work */}
@@ -216,19 +184,21 @@ export default function Home() {
                 </a>
               </li>
             ))}
-            {writing.map((w) => (
-              <li key={w.title}>
-                <a href={w.url} {...ext} className="group flex items-start gap-3.5">
-                  <MediumIcon className="mt-1 h-3.5 w-3.5 shrink-0 text-[var(--muted)] transition-colors group-hover:text-[var(--accent)]" />
-                  <span className={`text-[var(--fg)] ${link}`}>{w.title}</span>
-                </a>
-              </li>
-            ))}
           </ul>
+          <MoreLink href="/writing">All writing</MoreLink>
         </section>
 
-        <footer className="mt-20 text-xs text-[var(--muted)]">
-          {profile.name} · MS CS, RIT
+        <footer className="mt-20 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--muted)]">
+          <span>
+            {profile.name} · {profile.location}
+          </span>
+          <nav className="flex gap-4">
+            {NAV.map((item) => (
+              <Link key={item.href} href={item.href} className="hover:text-[var(--fg)]">
+                {item.label}
+              </Link>
+            ))}
+          </nav>
         </footer>
       </main>
     </div>

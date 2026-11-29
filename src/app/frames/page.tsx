@@ -1,22 +1,18 @@
-import PageShell from "@/components/PageShell";
-import { FramesGallery } from "@/components/editorial/frames-gallery";
-import { getEditorialContent } from "@/data/editorial";
+import type { Metadata } from "next";
+import { FRAMES } from "@/data/site";
+import SiteShell from "@/components/home/site-shell";
+import FramesGrid from "@/components/home/frames-grid";
 
-export default function Frames() {
-  const { pictures } = getEditorialContent();
+export const metadata: Metadata = { title: "Frames · Anikhet Mulky" };
 
+export default function FramesPage() {
   return (
-    <PageShell maxWidth="max-w-5xl">
-      <h1 className="text-3xl font-semibold tracking-tight text-neutral-900">
-        Frames
-      </h1>
-      <p className="mt-2 text-sm text-neutral-500">
-        Photos from behind the telescope and elsewhere.
-      </p>
-
-      <div className="mt-10">
-        <FramesGallery pictures={pictures} />
-      </div>
-    </PageShell>
+    <SiteShell
+      title="Frames"
+      description="Planets, the Moon and a few star fields, shot through my telescope. Click any photo to see it full size."
+      active="/frames"
+    >
+      <FramesGrid frames={FRAMES} />
+    </SiteShell>
   );
 }
