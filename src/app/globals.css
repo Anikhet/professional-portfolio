@@ -523,3 +523,16 @@ html[data-editorial-theme="night"] .home {
 .home ::selection {
   background: color-mix(in srgb, var(--accent) 30%, transparent);
 }
+
+/* Paint the page itself on the homepage, so overscroll ("rubber-band") areas match the theme
+   instead of showing the default white behind .home. */
+html:has(.home),
+html:has(.home) body {
+  background-color: #fbfaf7;
+  color-scheme: light;
+}
+html[data-editorial-theme="night"]:has(.home),
+html[data-editorial-theme="night"]:has(.home) body {
+  background-color: #0c0d11;
+  color-scheme: dark;
+}
