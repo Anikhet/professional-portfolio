@@ -2,36 +2,27 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Paper and graphite. Light: warm off-white paper with dark graphite ink. Dark: near-black paper
-   with pale ink. Every colour derives from --ink-rgb, so the theme toggle (html[data-theme], set
-   before first paint in layout.tsx) recolours text, lines and the footer drawing together. */
+/* Site palette: warm off-white (light) and a blue-black night sky (dark). Text, lines and the
+   pencil landscape all derive from --ink-rgb, so the theme toggle (html[data-theme], set before
+   first paint in layout.tsx) recolours them together. */
 :root {
-  --ink-rgb: 43 41 37;
-  --bg: #f6f2e9;
-  --accent: #8a5d12;
+  --ink-rgb: 28 27 25;
+  --bg: #fbfaf7;
+  --accent: #946515;
   color-scheme: light;
-
-  /* Paper grain: fractal noise tinted to the ink. About 7% alpha on light paper: the 11% of the
-     original spec, stacked with the speckle, turned the off-white paper a dusty grey. */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .169 0 0 0 0 .161 0 0 0 0 .145 .14 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  /* Ink speckle: the same noise as a darker tint, about 4% alpha on light paper (6% on dark). */
-  --speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .075 0 0 0 0 .07 .08 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 :root[data-theme="dark"] {
-  --ink-rgb: 230 228 222;
-  --bg: rgb(28 28 27);
-  --accent: #d6a957;
+  --ink-rgb: 236 232 223;
+  --bg: #0c0d11;
+  --accent: #e2b45e;
   color-scheme: dark;
-  /* Ink-tinted grain at about 4.5% alpha. */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .902 0 0 0 0 .894 0 0 0 0 .871 .09 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .02 0 0 0 0 .02 0 0 0 0 .02 .12 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Text and line tones, all from the ink. */
 :root,
 :root[data-theme="dark"] {
-  --fg: rgb(var(--ink-rgb) / 0.88);
-  --soft: rgb(var(--ink-rgb) / 0.72);
+  --fg: rgb(var(--ink-rgb) / 0.92);
+  --soft: rgb(var(--ink-rgb) / 0.74);
   --muted: rgb(var(--ink-rgb) / 0.56);
   --line: rgb(var(--ink-rgb) / 0.16);
   --hover: rgb(var(--ink-rgb) / 0.05);
@@ -41,39 +32,16 @@
 html {
   /* A slightly larger root size suits the serif; rem-based spacing scales with it. */
   font-size: 112.5%;
-  background-color: var(--bg);
 }
 html,
 body {
   min-height: 100%;
+  background-color: var(--bg);
 }
 body {
-  position: relative;
-  background-color: var(--bg);
-  background-image: var(--grain);
   color: var(--fg);
-  /* Text looks slightly bled into the paper. */
-  text-shadow: 0 0 0.8px rgb(var(--ink-rgb) / 0.2);
   font-feature-settings: "kern", "liga", "onum";
-}
-body::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  background-image: var(--speckle);
-  background-position: 37px 59px;
-  mix-blend-mode: darken;
 }
 ::selection {
   background: color-mix(in srgb, var(--accent) 30%, transparent);
-}
-
-/* A small paper-coloured chip, so drawn lines don't run through what sits on top of them. */
-.paper-chip {
-  background-color: var(--bg);
-  background-image: var(--grain);
-  border-radius: 4px;
-  padding: 5px;
 }

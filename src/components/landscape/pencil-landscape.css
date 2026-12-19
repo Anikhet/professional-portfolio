@@ -62,3 +62,23 @@
     animation: none;
   }
 }
+
+/* Fixed backdrop: pinned to the bottom of the viewport behind the content, full width, at most
+   about half the screen height. When capped, a little sky is trimmed from the top; 52vh keeps the
+   summit and towers in view on common laptop and desktop screens. Lighter than the default,
+   since text scrolls over it. */
+.landscape-backdrop {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: min(52vh, 33.75vw);
+  --landscape-opacity: 0.34;
+  z-index: 0;
+  pointer-events: none;
+}
+.landscape-backdrop .landscape-frame,
+.landscape-backdrop .landscape {
+  width: 100%;
+  height: 100%;
+}

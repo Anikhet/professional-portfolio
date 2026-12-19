@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Newsreader } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
+import LandscapeBackdrop from "@/components/landscape/landscape-backdrop";
 
 // A serif with old-style numerals (enabled in globals.css) to suit the paper look.
 const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-serif", style: ["normal", "italic"] });
@@ -23,7 +24,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" suppressHydrationWarning className={newsreader.variable}>
       <body className="font-serif antialiased">
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-        {children}
+        <LandscapeBackdrop />
+        {/* Positioned after the backdrop, so the content paints above it. */}
+        <div className="relative">{children}</div>
         <Analytics />
       </body>
     </html>

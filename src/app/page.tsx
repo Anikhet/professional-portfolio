@@ -7,7 +7,6 @@ import ThemeButton from "@/components/home/theme-button";
 import ProjectRow from "@/components/home/project-row";
 import { GitHubIcon, SOCIAL_LINKS } from "@/components/home/brand";
 import SiteFooter from "@/components/home/site-footer";
-import PencilUnderline from "@/components/landscape/pencil-underline";
 
 const { profile, experience, projects } = portfolioData;
 
@@ -63,13 +62,8 @@ export default function Home() {
               <Image src="/avatar-portrait.jpg" alt={profile.name} fill sizes="96px" className="object-cover" priority />
             </div>
             <div>
-              <h1 className="font-semibold">
-                <span className="relative inline-block">
-                  {profile.name}
-                  <PencilUnderline />
-                </span>
-              </h1>
-              <p className="mt-1.5 text-sm text-[var(--muted)]">
+              <h1 className="font-semibold">{profile.name}</h1>
+              <p className="text-sm text-[var(--muted)]">
                 Software engineer · {profile.location}
               </p>
             </div>
