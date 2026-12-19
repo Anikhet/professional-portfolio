@@ -1,0 +1,84 @@
+/* Pencil-sketch landscape. Each stroke is a <g class="a|b|c"> holding four <use> copies (l1-l4):
+   each copy covers less of the stroke and is wider than the next, so a stroke starts thick and
+   thins to a fine tip, like a pencil lifting off the paper. The ink comes from currentColor, so
+   the theme toggle recolors the drawing. */
+
+.landscape {
+  width: 100%;
+  height: auto;
+  display: block;
+  color: rgb(var(--ink-rgb));
+  opacity: var(--landscape-opacity, 0.42);
+  filter: blur(0.35px); /* softens edges like graphite */
+  pointer-events: none;
+  user-select: none;
+  --pace: var(--landscape-pace, 1.5); /* global speed knob */
+  --px: min(0.0625vw, 0.45px + 0.0185vw); /* stroke width scales with the viewport */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent),
+    linear-gradient(#000 97%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent),
+    linear-gradient(#000 97%, transparent);
+  mask-composite: intersect;
+}
+
+/* Tier weights: contours, secondary lines, hatching. */
+.landscape .a { --weight: 2.6; --ink: 0.4; }
+.landscape .b { --weight: 2; --ink: 0.32; }
+.landscape .c { --weight: 1.6; --ink: 0.25; }
+
+/* The four pressure layers: how much of the stroke each covers, and how wide it is. */
+.landscape .l1 { --k: 0.4; --width: 0.75; }
+.landscape .l2 { --k: 0.62; --width: 0.55; }
+.landscape .l3 { --k: 0.82; --width: 0.38; }
+.landscape .l4 { --k: 1; --width: 0.22; }
+
+.landscape use {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(var(--weight) * var(--w) * var(--width) * var(--px));
+  stroke-opacity: calc(var(--ink) * var(--o, 1));
+  stroke-dasharray: var(--k) 2;
+  stroke-dashoffset: calc(var(--k) + 0.02);
+  animation: landscape-stroke calc(var(--t) * var(--k) * var(--pace)) linear calc(var(--d) * var(--pace) + 1s) forwards;
+}
+
+@keyframes landscape-stroke {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.landscape-still .landscape use {
+  stroke-dashoffset: 0;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landscape use {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+}
+
+/* Fixed backdrop: pinned to the bottom of the viewport behind the content, full width, at most
+   about half the screen height. When capped, a little sky is trimmed from the top; 52vh keeps the
+   summit and towers in view on common laptop and desktop screens. Lighter than the default,
+   since text scrolls over it. */
+.landscape-backdrop {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: min(52vh, 33.75vw);
+  --landscape-opacity: 0.34;
+  z-index: 0;
+  pointer-events: none;
+}
+.landscape-backdrop .landscape-frame,
+.landscape-backdrop .landscape {
+  width: 100%;
+  height: 100%;
+}

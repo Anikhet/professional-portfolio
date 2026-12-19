@@ -44,3 +44,12 @@ export function linkIcon(url: string) {
   if (url.includes("medium.com")) return { Icon: MediumIcon, label: "Medium" };
   return null;
 }
+
+/** Where to find me, in display order. */
+export const SOCIAL_LINKS = [
+  { label: "Email", href: "mailto:animulky@gmail.com", Icon: EmailIcon },
+  { label: "GitHub", href: "https://github.com/Anikhet", Icon: GitHubIcon },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/anikhet-mulky/", Icon: LinkedInIcon },
+  { label: "X", href: "https://x.com/tehkinaa", Icon: XIcon },
+  { label: "Medium", href: "https://medium.com/@anikhetmulky", Icon: MediumIcon },
+];

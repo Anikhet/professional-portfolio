@@ -1,49 +1,43 @@
+import type { Metadata } from "next";
 import Image from "next/image";
-import PageShell from "@/components/PageShell";
-import { OffDutyIcon } from "@/components/editorial/primitives";
-import { getEditorialContent } from "@/data/editorial";
+import Link from "next/link";
+import { portfolioData } from "@/data/portfolio";
+import SiteShell from "@/components/home/site-shell";
 
-export default function OffDuty() {
-  const { offDuty, games } = getEditorialContent();
+export const metadata: Metadata = { title: "Off duty · Anikhet Mulky" };
+
+const underline =
+  "underline decoration-[var(--line)] decoration-1 underline-offset-[5px] transition-colors hover:decoration-[var(--accent)]";
+
+export default function OffDutyPage() {
+  const { games } = portfolioData;
 
   return (
-    <PageShell maxWidth="max-w-5xl">
-      <h1 className="text-3xl font-semibold tracking-tight text-neutral-900">
-        Off Duty
-      </h1>
-
-      <div className="mt-8 flex flex-wrap gap-x-9 gap-y-4">
-        {offDuty.map((entry) => (
-          <div key={entry.label} className="flex items-center gap-2 text-sm text-neutral-700">
-            <OffDutyIcon name={entry.icon} size={20} />
-            {entry.label}
-          </div>
-        ))}
-      </div>
-
-      <h2 className="mt-12 text-sm font-semibold text-neutral-900">
-        Games I Like
-      </h2>
-
-      <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-4 sm:grid-cols-[repeat(auto-fill,minmax(110px,1fr))] sm:gap-6">
-        {games.map((game) => (
-          <figure key={game.name} className="m-0 flex flex-col gap-2">
-            <div className="relative aspect-[2/3] w-full overflow-hidden rounded-md border border-neutral-200 bg-neutral-100">
-              <Image
-                src={game.cover.src}
-                alt={game.cover.alt}
-                fill
-                sizes="(max-width: 600px) 33vw, (max-width: 1024px) 22vw, 140px"
-                className="object-cover"
-              />
-              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-2.5 pb-2 pt-4 text-[10px] tracking-wide text-neutral-100">
-                {game.meta}
-              </figcaption>
+    <SiteShell
+      title="Off duty"
+      description={
+        <>
+          When I&apos;m not building, I&apos;m doing visual astronomy (
+          <Link href="/frames" className={`text-[var(--fg)] ${underline}`}>
+            photos here
+          </Link>
+          ), making music in FL Studio, doing competitive programming, or playing one of these.
+        </>
+      }
+      active="/off-duty"
+    >
+      <h2 className="mb-4 text-sm text-[var(--muted)]">Games I&apos;m playing</h2>
+      <ul className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-6">
+        {games.map((g) => (
+          <li key={g.name}>
+            <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-[var(--card)]">
+              <Image src={g.cover.src} alt={g.cover.alt} fill sizes="(min-width: 640px) 130px, 30vw" className="object-cover" />
             </div>
-            <span className="text-sm font-semibold text-neutral-900">{game.name}</span>
-          </figure>
+            <p className="mt-2 truncate text-sm font-medium">{g.name}</p>
+            <p className="truncate text-xs text-[var(--muted)]">{g.status}</p>
+          </li>
         ))}
-      </div>
-    </PageShell>
+      </ul>
+    </SiteShell>
   );
 }
