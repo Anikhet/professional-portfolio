@@ -446,7 +446,10 @@ for (const region of REGIONS) {
   const want = Math.round(region.share * OPTS.c);
   for (let made = 0, guard = 0; made < want && guard < want * 40; guard++) {
     const s = region.make();
-    if (s && !s.pts.some(hidden)) (cPool.push(s), made++);
+    if (s && !s.pts.some(hidden)) {
+      cPool.push(s);
+      made++;
+    }
   }
 }
 
