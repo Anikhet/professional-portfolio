@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Newsreader } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
+// A serif with old-style numerals (enabled in globals.css) to suit the paper look.
+const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-serif", style: ["normal", "italic"] });
 
 export const metadata: Metadata = {
   title: "Anikhet Mulky",
@@ -19,8 +20,8 @@ const THEME_SCRIPT = `try{var s=localStorage.getItem("theme");if(!s){var o=local
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={inter.variable}>
-      <body className="font-sans antialiased">
+    <html lang="en" suppressHydrationWarning className={newsreader.variable}>
+      <body className="font-serif antialiased">
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         {children}
         <Analytics />

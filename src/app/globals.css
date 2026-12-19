@@ -2,36 +2,78 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Site palette: Saturn gold on warm paper (light) and on a blue-black night sky (dark).
-   The theme is set on <html data-theme> before first paint (see layout.tsx). Painting <html>
-   and <body> too keeps overscroll ("rubber-band") areas the same colour as the page. */
+/* Paper and graphite. Light: warm off-white paper with dark graphite ink. Dark: near-black paper
+   with pale ink. Every colour derives from --ink-rgb, so the theme toggle (html[data-theme], set
+   before first paint in layout.tsx) recolours text, lines and the footer drawing together. */
 :root {
-  --accent: #946515;
-  --bg: #fbfaf7;
-  --card: #f3f1ec;
-  --fg: #1c1b19;
-  --hover: #f1eee7;
-  --line: #e4e0d7;
-  --muted: #8a867d;
-  --soft: #4d4a44;
+  --ink-rgb: 43 41 37;
+  --bg: #f6f2e9;
+  --accent: #8a5d12;
   color-scheme: light;
+
+  /* Paper grain: fractal noise tinted to the ink. About 7% alpha on light paper: the 11% of the
+     original spec, stacked with the speckle, turned the off-white paper a dusty grey. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .169 0 0 0 0 .161 0 0 0 0 .145 .14 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Ink speckle: the same noise as a darker tint, about 4% alpha on light paper (6% on dark). */
+  --speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .075 0 0 0 0 .07 .08 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 :root[data-theme="dark"] {
-  --accent: #e2b45e;
-  --bg: #0c0d11;
-  --card: #13151a;
-  --fg: #ece8df;
-  --hover: #15171d;
-  --line: #262830;
-  --muted: #7f7b72;
-  --soft: #b3aea4;
+  --ink-rgb: 230 228 222;
+  --bg: rgb(28 28 27);
+  --accent: #d6a957;
   color-scheme: dark;
+  /* Ink-tinted grain at about 4.5% alpha. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .902 0 0 0 0 .894 0 0 0 0 .871 .09 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .02 0 0 0 0 .02 0 0 0 0 .02 .12 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Text and line tones, all from the ink. */
+:root,
+:root[data-theme="dark"] {
+  --fg: rgb(var(--ink-rgb) / 0.88);
+  --soft: rgb(var(--ink-rgb) / 0.72);
+  --muted: rgb(var(--ink-rgb) / 0.56);
+  --line: rgb(var(--ink-rgb) / 0.16);
+  --hover: rgb(var(--ink-rgb) / 0.05);
+  --card: rgb(var(--ink-rgb) / 0.04);
+}
+
+html {
+  /* A slightly larger root size suits the serif; rem-based spacing scales with it. */
+  font-size: 112.5%;
+  background-color: var(--bg);
 }
 html,
 body {
+  min-height: 100%;
+}
+body {
+  position: relative;
   background-color: var(--bg);
+  background-image: var(--grain);
   color: var(--fg);
+  /* Text looks slightly bled into the paper. */
+  text-shadow: 0 0 0.8px rgb(var(--ink-rgb) / 0.2);
+  font-feature-settings: "kern", "liga", "onum";
+}
+body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background-image: var(--speckle);
+  background-position: 37px 59px;
+  mix-blend-mode: darken;
 }
 ::selection {
   background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* A small paper-coloured chip, so drawn lines don't run through what sits on top of them. */
+.paper-chip {
+  background-color: var(--bg);
+  background-image: var(--grain);
+  border-radius: 4px;
+  padding: 5px;
 }

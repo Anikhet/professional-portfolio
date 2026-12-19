@@ -2,20 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
-import { NAV, WRITING_SAMPLES } from "@/data/site";
+import { WRITING_SAMPLES } from "@/data/site";
 import ThemeButton from "@/components/home/theme-button";
 import ProjectRow from "@/components/home/project-row";
-import { EmailIcon, GitHubIcon, LinkedInIcon, MediumIcon, XIcon } from "@/components/home/brand";
+import { GitHubIcon, SOCIAL_LINKS } from "@/components/home/brand";
+import SiteFooter from "@/components/home/site-footer";
+import PencilUnderline from "@/components/landscape/pencil-underline";
 
 const { profile, experience, projects } = portfolioData;
-
-const LINKS = [
-  { label: "Email", href: "mailto:animulky@gmail.com", Icon: EmailIcon },
-  { label: "GitHub", href: "https://github.com/Anikhet", Icon: GitHubIcon },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/anikhet-mulky/", Icon: LinkedInIcon },
-  { label: "X", href: "https://x.com/tehkinaa", Icon: XIcon },
-  { label: "Medium", href: "https://medium.com/@anikhetmulky", Icon: MediumIcon },
-];
 
 /** Homepage projects, in order: a short line, plus a bold proof and a note shown on the right. */
 const FEATURED: { title: string; short: string; proof?: string; note: string }[] = [
@@ -60,8 +54,8 @@ export default function Home() {
   });
 
   return (
-    <div className="min-h-screen text-[15px]">
-      <main className="mx-auto max-w-[36rem] px-5 pb-20 pt-14 sm:pt-24">
+    <div className="flex min-h-screen flex-col text-[0.95rem]">
+      <main className="mx-auto w-full max-w-[36rem] flex-1 px-5 pt-14 sm:pt-24">
         {/* Header */}
         <header className="flex items-start justify-between">
           <div className="flex items-center gap-3.5">
@@ -69,8 +63,13 @@ export default function Home() {
               <Image src="/avatar-portrait.jpg" alt={profile.name} fill sizes="96px" className="object-cover" priority />
             </div>
             <div>
-              <h1 className="font-semibold">{profile.name}</h1>
-              <p className="text-sm text-[var(--muted)]">
+              <h1 className="font-semibold">
+                <span className="relative inline-block">
+                  {profile.name}
+                  <PencilUnderline />
+                </span>
+              </h1>
+              <p className="mt-1.5 text-sm text-[var(--muted)]">
                 Software engineer · {profile.location}
               </p>
             </div>
@@ -102,7 +101,7 @@ export default function Home() {
         </section>
 
         <nav className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-          {LINKS.map(({ label, href, Icon }) => (
+          {SOCIAL_LINKS.map(({ label, href, Icon }) => (
             <a key={label} href={href} {...ext} className="group inline-flex items-center gap-1.5 text-[var(--soft)] hover:text-[var(--fg)]">
               <Icon className="h-3.5 w-3.5 text-[var(--muted)] transition-colors group-hover:text-[var(--accent)]" />
               {label}
@@ -188,19 +187,8 @@ export default function Home() {
           <MoreLink href="/writing">All writing</MoreLink>
         </section>
 
-        <footer className="mt-20 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--muted)]">
-          <span>
-            {profile.name} · {profile.location}
-          </span>
-          <nav className="flex gap-4">
-            {NAV.map((item) => (
-              <Link key={item.href} href={item.href} className="hover:text-[var(--fg)]">
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        </footer>
       </main>
+      <SiteFooter column="max-w-[36rem]" />
     </div>
   );
 }

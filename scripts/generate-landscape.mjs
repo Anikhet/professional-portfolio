@@ -2,20 +2,23 @@
 /**
  * Generates the pencil-sketch landscape used in the site footer.
  *
- * It builds an original scene procedurally (mountains on the left, a calm lake across the middle,
- * pines and rocks on the right shore, a thin crescent moon) and turns it into short pencil strokes
- * in a 1600 x 540 viewBox, in three tiers:
- *   a  contours: ridge lines, shorelines, tree and rock silhouettes (5-10 point polylines)
- *   b  secondary edges and form lines: gullies, the far tree line, ripples, rock cracks
- *   c  short hatching (2-4 points) that follows the terrain: diagonal on slopes, near-horizontal
- *      on water, scribbly loops on foliage and rocks
+ * The scene is Mission Peak at night, seen from Newark: the ridge with Mission Peak's pointed
+ * summit (and its summit pole), Mt Allison's radio towers and Monument Peak; ravines and the
+ * switchback trail on the west face; two layers of grassy foothills with oaks; and a telescope on
+ * a small hill in the foreground, aimed at Saturn among a scatter of stars. It is built
+ * procedurally (no reference image) and turned into pencil strokes in a 1600 x 540 viewBox:
+ *   a  contours: the ridge, hill lines, oak crowns, the telescope, Saturn (5-10 point polylines)
+ *   b  secondary lines: ravines, the trail, hill form lines, stars, grass tufts
+ *   c  short hatching (2-4 points) that follows the terrain: diagonal on the mountain face,
+ *      along the hills on the foothills, upright ticks in the grass, scribbly loops in the oaks
  *
  * Each stroke gets a start delay (--d), a draw duration (--t), width jitter (--w) and opacity
  * jitter (--o). The output is an SVG string written to a TypeScript module; ids are written as
  * "@N" so the component can give each instance on a page its own id prefix.
  *
  * Usage:
- *   node scripts/generate-landscape.mjs [--seed 7] [--a 104] [--b 260] [--c 700] [--out path]
+ *   node scripts/generate-landscape.mjs [--seed 7] [--a 120] [--b 250] [--c 680] [--out path]
+ * The a/b/c flags are target counts per tier; about 1,050 strokes keeps the SVG near 300 KB.
  */
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -34,10 +37,9 @@ const args = Object.fromEntries(
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OPTS = {
   seed: Number(args.seed ?? 7),
-  // Target counts per tier (about 7% / 25% / 68% of ~1,030 strokes; ~1,030 keeps the SVG near 300 KB).
-  a: Number(args.a ?? 104),
-  b: Number(args.b ?? 260),
-  c: Number(args.c ?? 700),
+  a: Number(args.a ?? 120),
+  b: Number(args.b ?? 250),
+  c: Number(args.c ?? 680),
   out: resolve(root, args.out ?? "src/components/landscape/landscape.generated.ts"),
 };
 const W = 1600;
@@ -82,33 +84,32 @@ function through(points, x) {
   }
   return points[points.length - 1][1];
 }
+const slope = (f, x) => (f(x + 2) - f(x - 2)) / 4;
 
 // ---------------------------------------------------------------- the scene
 
-const WATER = 362; // far shoreline of the lake
-const FRONT_PEAKS = [
-  [-40, 262], [70, 196], [150, 150], [262, 74], [330, 128], [372, 156], [455, 120],
-  [540, 182], [610, 214], [680, 262], [770, 340], [820, WATER],
+/** The Mission ridge as seen from Newark: Mission Peak, Mt Allison, then Monument Peak. */
+const RIDGE = [
+  [-40, 300], [80, 288], [200, 266], [320, 240], [430, 212], [520, 186], [600, 154], [660, 122],
+  [700, 98], [724, 106], [764, 142], [806, 160], [856, 150], [902, 124], [938, 114], [984, 126],
+  [1060, 150], [1160, 168], [1258, 172], [1318, 163], [1382, 177], [1480, 214], [1640, 250],
 ];
-const BACK_PEAKS = [
-  [-40, 238], [90, 206], [200, 214], [330, 176], [430, 150], [500, 168], [620, 140],
-  [720, 196], [840, 252], [960, 318], [1040, WATER - 6],
-];
-const SHORE_RIGHT = [
-  [1030, WATER + 6], [1100, 350], [1190, 334], [1300, 318], [1420, 306], [1520, 292], [1640, 286],
-];
+const SUMMIT = [700, 98];
+const ALLISON = [938, 114];
+const SATURN = [1180, 80];
 
-const frontRidge = (x) => through(FRONT_PEAKS, x) + 7 * fbm(x * 0.018) + 2.5 * fbm(x * 0.09 + 5);
-const backRidge = (x) => through(BACK_PEAKS, x) + 6 * fbm(x * 0.015 + 30) + 2 * fbm(x * 0.08 + 9);
-const rightShore = (x) => through(SHORE_RIGHT, x) + 3 * fbm(x * 0.03 + 60);
-const nearBank = (x) => 470 + 10 * fbm(x * 0.006 + 80) + 3 * fbm(x * 0.05);
-const slope = (f, x) => (f(x + 2) - f(x - 2)) / 4;
-/** The right bank's waterline: x where the land starts at height y (it slopes toward the viewer). */
-const shoreEdge = (y) => 1040 + (y - WATER) * 0.72 + 6 * fbm(y * 0.05 + 90);
-const onLand = (x, y) => x >= 1030 && y > rightShore(x) && x > shoreEdge(y);
-
-/** The ground line where the scene meets the water or land at x. */
-const mountainBase = (x) => (x < 800 ? WATER + 2 * fbm(x * 0.05) : WATER);
+const ridge = (x) => through(RIDGE, x) + 3.5 * fbm(x * 0.02) + 1.5 * fbm(x * 0.1 + 3);
+const hill1 = (x) =>
+  through([[-40, 352], [200, 334], [420, 348], [650, 328], [900, 340], [1150, 324], [1400, 338], [1640, 322]], x) +
+  5 * fbm(x * 0.012 + 20);
+const hill2 = (x) =>
+  through([[-40, 412], [250, 392], [520, 404], [800, 386], [1100, 400], [1350, 382], [1640, 394]], x) +
+  5 * fbm(x * 0.011 + 40);
+/** The small foreground hill on the left that the telescope stands on. */
+const mound = (x) => through([[-40, 476], [120, 456], [300, 441], [460, 451], [620, 482], [760, 545]], x) + 2 * fbm(x * 0.02 + 70);
+/** The near ground line to the right of the mound. */
+const nearGround = (x) => through([[600, 522], [900, 506], [1200, 513], [1640, 500]], x) + 3 * fbm(x * 0.01 + 80);
+const foreground = (x) => Math.min(x < 760 ? mound(x) : H + 10, x > 600 ? nearGround(x) : H + 10);
 
 // ---------------------------------------------------------------- stroke helpers
 
@@ -144,20 +145,15 @@ function addContour(tier, pts, eps = 0.7) {
   }
 }
 
-/** A sampled line from f over [x0, x1], skipping parts where visible(x) is false. */
-function sampleLine(f, x0, x1, step, visible = () => true) {
-  const runs = [];
-  let run = [];
-  for (let x = x0; x <= x1; x += step) {
-    if (visible(x)) run.push([x, f(x)]);
-    else if (run.length) (runs.push(run), (run = []));
-  }
-  if (run.length) runs.push(run);
-  return runs.filter((r) => r.length > 2);
-}
+/** Samples y = f(x) over [x0, x1]. */
+const sample = (f, x0, x1, step) => {
+  const pts = [];
+  for (let x = x0; x <= x1; x += step) pts.push([x, f(x)]);
+  return pts;
+};
 
 /** A short hatch stroke from p along angle (radians), 2-4 points with a little hand wobble. */
-function hatch(tier, p, angle, len, loopy = false) {
+function hatch(p, angle, len, loopy = false) {
   const n = loopy ? randi(3, 4) : randi(2, 3);
   const pts = [p];
   let a = angle;
@@ -167,247 +163,280 @@ function hatch(tier, p, angle, len, loopy = false) {
     const prev = pts[i - 1];
     pts.push([prev[0] + Math.cos(a) * seg, prev[1] + Math.sin(a) * seg]);
   }
-  strokes.push({ tier, pts, kind: "hatch" });
+  return { tier: "c", pts, kind: "hatch" };
 }
+
+/** Points on an ellipse from angle t0 to t1, rotated by rot. */
+function arc(cx, cy, rx, ry, t0, t1, n, rot = 0, jitter = 0) {
+  const [c, s] = [Math.cos(rot), Math.sin(rot)];
+  return Array.from({ length: n }, (_, k) => {
+    const t = t0 + ((t1 - t0) * k) / (n - 1);
+    const x = Math.cos(t) * rx * (1 + rand(-jitter, jitter));
+    const y = Math.sin(t) * ry * (1 + rand(-jitter, jitter));
+    return [cx + x * c - y * s, cy + x * s + y * c];
+  });
+}
+
+/** The telescope: tripod head above the mound's crest, tube aimed at Saturn. */
+const SCOPE = (() => {
+  const x = 300;
+  const ground = mound(x);
+  const head = [x, ground - 84];
+  const aim = Math.atan2(SATURN[1] - head[1], SATURN[0] - head[0]);
+  const [ux, uy] = [Math.cos(aim), Math.sin(aim)];
+  const [nx, ny] = [-uy, ux];
+  const len = 156;
+  const half = 9;
+  /** A point on the tube: `along` from its back end, `across` from its centre line. */
+  const at = (along, across) => [
+    head[0] - ux * 52 + ux * along + nx * across,
+    head[1] - 9 - uy * 52 + uy * along + ny * across,
+  ];
+  const feet = [[x - 44, ground + 2], [x + 48, ground + 2], [x + 10, ground - 4]];
+  return { x, ground, head, at, len, half, feet };
+})();
+
+/** Polygons the telescope covers; lines and hatching behind it are left out there. */
+const OCCLUDERS = [
+  [SCOPE.at(-3, -SCOPE.half - 9), SCOPE.at(SCOPE.len + 3, -SCOPE.half - 9), SCOPE.at(SCOPE.len + 3, SCOPE.half + 2), SCOPE.at(-3, SCOPE.half + 2)],
+  [[SCOPE.head[0] - 5, SCOPE.head[1] - 2], [SCOPE.head[0] + 5, SCOPE.head[1] - 2], [SCOPE.feet[1][0] + 4, SCOPE.ground + 3], [SCOPE.feet[0][0] - 4, SCOPE.ground + 3]],
+];
+function inside([x, y], poly) {
+  let hit = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i];
+    const [xj, yj] = poly[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
+  }
+  return hit;
+}
+const hidden = (p) => OCCLUDERS.some((poly) => inside(p, poly));
+
+/** Splits a sampled line wherever it passes behind the telescope. */
+function visibleRuns(pts) {
+  const runs = [[]];
+  for (const p of pts) {
+    if (hidden(p)) runs.push([]);
+    else runs[runs.length - 1].push(p);
+  }
+  return runs.filter((r) => r.length >= 2);
+}
+
+/** Keeps the middle of the drawing light so the footer icons stay readable over it. */
+const nearIcons = (x, y) => x > 640 && x < 980 && y > 270 && y < 390;
 
 // ---------------------------------------------------------------- tier a: contours
 
-for (const run of sampleLine(frontRidge, -10, 820, 9)) addContour("a", run);
-for (const run of sampleLine(backRidge, -10, 1040, 10, (x) => backRidge(x) < frontRidge(x) - 5)) {
-  addContour("a", run);
-}
-addContour("a", sampleLine((x) => WATER + 1.2 * fbm(x * 0.04 + 3), 0, 1040, 14)[0]); // far shore
-for (const run of sampleLine(rightShore, 1030, 1610, 12)) addContour("a", run); // right bank
-for (const run of sampleLine(nearBank, -10, shoreEdge(470), 16)) addContour("a", run); // near bank
-addContour("a", Array.from({ length: 16 }, (_, k) => {
-  const y = WATER + ((H - WATER) * k) / 15;
-  return [shoreEdge(y), y];
-})); // the right bank's waterline
-
-// Pines on the right shore: trunk plus two zigzag sides.
-const pines = [];
-for (let i = 0; i < 15; i++) {
-  const x = 1150 + i * 30 + rand(-10, 10);
-  const base = rightShore(x) + rand(6, 40);
-  const h = rand(80, 190) * (0.75 + 0.35 * ((x - 1150) / 450));
-  pines.push({ x, base, h, w: h * rand(0.3, 0.38) });
-}
-pines.sort((p, q) => q.h - p.h); // tall ones behind
-for (const { x, base, h, w } of pines) {
-  const tiers = randi(5, 7);
-  for (const side of [-1, 1]) {
-    const pts = [[x + rand(-1, 1), base - h]];
-    for (let k = 1; k <= tiers; k++) {
-      const t = k / tiers;
-      const y = base - h + h * t * 0.86;
-      pts.push([x + side * w * t * rand(0.85, 1.1), y]);
-      if (k < tiers) pts.push([x + side * w * t * 0.45, y + rand(2, 5)]);
-    }
-    strokes.push({ tier: "a", pts: pts.slice(0, 10), kind: "poly" });
-  }
-  strokes.push({ tier: "a", pts: [[x, base - h * 0.12], [x + rand(-0.6, 0.6), base]], kind: "poly" });
+addContour("a", sample(ridge, -10, 1610, 8));
+for (const [f, x0, x1, step] of [[hill1, -10, 1610, 6], [hill2, -10, 1610, 6], [mound, -10, 760, 6], [nearGround, 640, 1610, 16]]) {
+  for (const run of visibleRuns(sample(f, x0, x1, step))) addContour("a", run);
 }
 
-// Rocks at the water's edge: rounded outlines.
-const rocks = [];
-for (const [ty, dx] of [[0.12, -26], [0.2, 4], [0.38, -40], [0.46, -8], [0.7, -22]]) {
-  // A few rocks around the waterline, some standing in the water; nearer ones are bigger.
-  const y = WATER + (H - WATER) * ty + rand(-5, 5);
-  const grow = 0.7 + (y - WATER) / 160;
-  rocks.push({ x: shoreEdge(y) + dx + rand(-6, 6), y, rx: rand(14, 24) * grow, ry: rand(8, 13) * grow });
-}
-for (const { x, y, rx, ry } of rocks) {
-  const pts = [];
-  const n = randi(7, 9);
-  for (let k = 0; k <= n; k++) {
-    const t = Math.PI + (Math.PI * k) / n; // the visible top half of the rock
-    pts.push([x + Math.cos(t) * rx * rand(0.9, 1.08), y + Math.sin(t) * ry * rand(0.85, 1.1)]);
-  }
-  strokes.push({ tier: "a", pts, kind: "poly" });
-  // The rock's base, where it meets the water or ground.
-  strokes.push({ tier: "a", pts: [[x - rx * 1.05, y + 1], [x, y + rand(1, 2.5)], [x + rx * 1.1, y + 1]], kind: "poly" });
+// Mission Peak's summit pole and Mt Allison's radio towers.
+strokes.push({ tier: "a", pts: [[SUMMIT[0], ridge(SUMMIT[0]) - 1], [SUMMIT[0] + 0.4, ridge(SUMMIT[0]) - 10]], kind: "poly" });
+for (const [dx, h] of [[-10, 15], [2, 22], [14, 17]]) {
+  const x = ALLISON[0] + dx;
+  strokes.push({ tier: "a", pts: [[x, ridge(x) - 1], [x + 0.3, ridge(x) - h]], kind: "poly" });
 }
 
-// A thin crescent moon.
+// Oaks: a bumpy rounded crown on a short trunk; nearer ones are bigger.
+const oaks = [];
+for (const [x, layer] of [[120, 2], [250, 2], [470, 1], [1010, 1], [1085, 2], [1270, 2], [1460, 1], [1545, 2]]) {
+  const base = (layer === 1 ? hill1(x) : hill2(x)) + rand(4, 14);
+  const r = (layer === 1 ? rand(9, 13) : rand(14, 21)) * rand(0.9, 1.15);
+  oaks.push({ x, base, r, cy: base - r * 1.25 });
+}
+for (const { x, base, r, cy } of oaks) {
+  const crown = arc(x, cy, r * 1.35, r, Math.PI * 0.95, Math.PI * 2.05, 12, 0, 0.12);
+  addContour("a", crown, 0.3);
+  strokes.push({ tier: "a", pts: [[x - 1.5, cy + r * 0.7], [x - 1, base]], kind: "poly" });
+  strokes.push({ tier: "a", pts: [[x + 2, cy + r * 0.75], [x + 1.6, base]], kind: "poly" });
+}
+
+// Saturn: the planet and its tilted ring.
 {
-  const [cx, cy, r] = [930, 92, 20];
-  const outer = Array.from({ length: 9 }, (_, k) => {
-    const t = -Math.PI * 0.62 + (Math.PI * 1.24 * k) / 8;
-    return [cx + Math.cos(t + Math.PI) * r, cy + Math.sin(t + Math.PI) * r];
-  });
-  const inner = Array.from({ length: 8 }, (_, k) => {
-    const t = -Math.PI * 0.5 + (Math.PI * k) / 7;
-    return [cx - 7 + Math.cos(t + Math.PI) * r * 0.82, cy + Math.sin(t + Math.PI) * r * 0.86];
-  });
-  strokes.push({ tier: "a", pts: outer, kind: "poly" }, { tier: "a", pts: inner, kind: "poly" });
+  const [sx, sy] = SATURN;
+  const tilt = -0.32;
+  strokes.push({ tier: "a", pts: arc(sx, sy, 10, 10, Math.PI * 0.05, Math.PI * 1.95, 10), kind: "poly" });
+  strokes.push({ tier: "a", pts: arc(sx, sy, 25, 7, -0.12, Math.PI + 0.12, 9, tilt), kind: "poly" }); // front
+  strokes.push({ tier: "a", pts: arc(sx, sy, 25, 7, Math.PI + 0.5, Math.PI * 2 - 0.5, 6, tilt), kind: "poly" }); // back
+  strokes.push({ tier: "a", pts: arc(sx, sy, 10, 3, 0.2, Math.PI - 0.2, 5, tilt), kind: "poly" }); // band
 }
 
-// ---------------------------------------------------------------- tier b: secondary edges
+// The telescope on its tripod, on the mound's crest, aimed at Saturn.
+{
+  const { x, ground, head, at, len, half, feet } = SCOPE;
+  for (const [fx, fy] of feet) {
+    strokes.push({ tier: "a", pts: [head, [(head[0] + fx) / 2 + rand(-0.8, 0.8), (head[1] + fy) / 2], [fx, fy]], kind: "poly" });
+  }
+  // Leg spreader and the mount under the tube.
+  strokes.push({ tier: "a", pts: [[x - 22, ground - 38], [x + 1, ground - 35], [x + 25, ground - 38]], kind: "poly" });
+  strokes.push({ tier: "a", pts: [[head[0] - 6, head[1] + 5], [head[0] + 6, head[1] + 5], [head[0] + 5, head[1] - 5]], kind: "poly" });
+  // The tube: both sides, the open front, the back cap and the dew-shield ring.
+  for (const side of [-half, half]) {
+    strokes.push({ tier: "a", pts: [0, 0.25, 0.5, 0.75, 1].map((t) => at(len * t, side + rand(-0.3, 0.3))), kind: "poly" });
+  }
+  strokes.push({ tier: "a", pts: [at(len, -half - 1.5), at(len + 2, 0), at(len, half + 1.5)], kind: "poly" });
+  strokes.push({ tier: "a", pts: [at(0, -half), at(-2, 0), at(0, half)], kind: "poly" });
+  strokes.push({ tier: "a", pts: [at(len - 28, -half - 2), at(len - 28, half + 2)], kind: "poly" });
+  // Finder scope and eyepiece.
+  strokes.push({ tier: "a", pts: [at(64, -half - 7), at(84, -half - 7), at(104, -half - 7)], kind: "poly" });
+  strokes.push({ tier: "a", pts: [at(20, -half), at(17, -half - 11), at(13, -half - 13)], kind: "poly" });
+  // A little shading along the tube's underside.
+  for (let k = 0; k < 9; k++) {
+    const t = 14 + k * 14;
+    strokes.push({ tier: "a", pts: [at(t, half - 1), at(t + 6, half - 5)], kind: "poly" });
+  }
+}
 
-const bPool = [];
-const pushB = (pts) => pts.length >= 2 && bPool.push({ tier: "b", pts: simplify(pts, 0.6), kind: "poly" });
+// ---------------------------------------------------------------- tier b: secondary lines
 
-// Gullies: from the ridge, walk downhill with a little drift.
-for (let i = 0; i < 160; i++) {
-  const x = rand(0, 780);
-  let p = [x, frontRidge(x) + rand(2, 10)];
+const bMust = []; // always kept: stars and the trail
+const bPool = []; // sampled down to the target count
+const asB = (pts) => ({ tier: "b", pts: simplify(pts, 0.5), kind: "poly" });
+
+// Stars: small crosses, brighter ones with four rays. Kept away from Saturn and the ridge.
+for (let i = 0, made = 0; made < 30 && i < 400; i++) {
+  const x = rand(30, 1570);
+  const y = rand(14, 210);
+  if (y > ridge(x) - 32 || dist([x, y], SATURN) < 46) continue;
+  const r = rand(2.2, 4.2);
+  bMust.push(asB([[x - r, y], [x + r, y]]), asB([[x, y - r], [x, y + r]]));
+  if (rnd() < 0.3) bMust.push(asB([[x - r * 0.6, y - r * 0.6], [x + r * 0.6, y + r * 0.6]]));
+  made++;
+}
+
+// The switchback trail up Mission Peak's west face, drawn as a broken line.
+{
+  const legs = 12;
+  const start = [548, hill1(548) - 6];
+  const trail = [start];
+  for (let k = 1; k <= legs; k++) {
+    const t = k / legs;
+    const y = start[1] + (SUMMIT[1] + 10 - start[1]) * t;
+    const centre = start[0] + (SUMMIT[0] - 6 - start[0]) * t;
+    const swing = (1 - t) * 30 + 5;
+    let x = centre + (k % 2 ? swing : -swing);
+    // Stay on the face, below the crest.
+    while (y < ridge(x) + 6 && x < SUMMIT[0]) x += 3;
+    trail.push([x, y]);
+  }
+  for (let i = 0; i < trail.length - 1; i++) {
+    const [p, q] = [trail[i], trail[i + 1]];
+    // Each leg is three short dashes, kept faint: a path worn into the grass, not a crack.
+    for (const [t0, t1] of [[0.05, 0.28], [0.4, 0.62], [0.74, 0.95]]) {
+      const a = [p[0] + (q[0] - p[0]) * t0, p[1] + (q[1] - p[1]) * t0];
+      const b = [p[0] + (q[0] - p[0]) * t1, p[1] + (q[1] - p[1]) * t1];
+      bMust.push({ ...asB([a, b]), faint: true });
+    }
+  }
+}
+
+// Ravines on the ridge face: walk downhill from the crest with a little drift.
+for (let i = 0; i < 150; i++) {
+  const x = rand(80, 1560);
+  let p = [x, ridge(x) + rand(3, 10)];
   const pts = [p];
-  const dir = slope(frontRidge, x) >= 0 ? 1 : -1;
-  const steps = randi(4, 8);
-  for (let k = 0; k < steps; k++) {
-    p = [p[0] + dir * rand(3, 9), p[1] + rand(7, 15)];
-    if (p[1] > mountainBase(p[0]) - 4) break;
+  const drift = slope(ridge, x) >= 0 ? 1 : -1;
+  for (let k = 0; k < randi(4, 8); k++) {
+    p = [p[0] + drift * rand(2, 7), p[1] + rand(7, 14)];
+    if (p[1] > hill1(p[0]) - 5) break;
     pts.push(p);
   }
-  pushB(pts);
+  if (pts.length >= 3 && !nearIcons(x, pts[pts.length - 1][1])) bPool.push(asB(pts));
 }
-// Back-range form lines.
-for (let i = 0; i < 40; i++) {
-  const x = rand(0, 1000);
-  if (backRidge(x) > frontRidge(x) - 10) continue;
-  let p = [x, backRidge(x) + rand(3, 8)];
-  const pts = [p];
-  for (let k = 0; k < randi(3, 5); k++) {
-    p = [p[0] + rand(2, 7), p[1] + rand(6, 11)];
-    if (p[1] > Math.min(frontRidge(p[0]), WATER) - 3) break;
-    pts.push(p);
-  }
-  pushB(pts);
-}
-// Distant tree line along the far shore, between the mountains and the right bank.
-for (let x = 790; x < 1060; x += rand(14, 26)) {
+
+// Form lines across the foothills, parallel to their crests.
+for (let i = 0; i < 120; i++) {
+  const layer = rnd() < 0.5 ? hill1 : hill2;
+  const below = layer === hill1 ? hill2 : foreground;
+  const x0 = rand(-10, 1540);
+  const depth = rand(0.2, 0.75);
   const pts = [];
-  for (let k = 0; k < randi(5, 7); k++) {
-    const xx = x + k * 3.2;
-    pts.push([xx, WATER - (k % 2 ? rand(5, 11) : rand(1, 3))]);
+  for (let x = x0; x < x0 + rand(40, 110) && x < 1610; x += 10) {
+    const y = layer(x) + (below(x) - layer(x)) * depth;
+    if (y > below(x) - 4) break;
+    pts.push([x, y + rand(-0.8, 0.8)]);
   }
-  pushB(pts);
+  if (pts.length >= 3 && !nearIcons(pts[0][0], pts[0][1])) bPool.push(asB(pts));
 }
-// Long ripples on the water.
-for (let i = 0; i < 90; i++) {
-  const x = rand(-20, 1150);
-  const y = rand(WATER + 8, nearBank(x) - 6);
-  const len = rand(40, 130);
-  if (x + len > shoreEdge(y) - 6) continue;
-  const n = randi(4, 6);
-  const pts = Array.from({ length: n }, (_, k) => [x + (len * k) / (n - 1), y + rand(-0.8, 0.8)]);
-  pushB(pts);
-}
-// Rock cracks and right-bank grass edges.
-for (const { x, y, rx, ry } of rocks) {
-  for (let k = 0; k < randi(2, 3); k++) {
-    const sx = x + rand(-rx * 0.5, rx * 0.4);
-    pushB([[sx, y - ry * rand(0.5, 0.9)], [sx + rand(2, 6), y - ry * 0.3], [sx + rand(3, 9), y]]);
-  }
-}
-for (let i = 0; i < 160 && bPool.length < 600; i++) {
-  // Grass tufts on the right bank: small zigzags of 4-6 blades, bigger nearer the viewer.
-  const x = rand(1040, 1600);
-  const y = rightShore(x) + 6 + (H - rightShore(x) - 10) * Math.pow(rnd(), 0.9);
-  if (!onLand(x, y)) continue;
-  const size = 4 + ((y - 290) / 250) * 9;
+
+// Grass tufts in the foreground: little zigzags of blades.
+for (let i = 0; i < 120; i++) {
+  const x = rand(-10, 1600);
+  const top = foreground(x);
+  if (top > H - 8) continue;
+  const y = top + 6 + (H - top - 8) * rnd();
+  const size = 5 + ((y - 440) / 100) * 6;
   const pts = [[x, y]];
-  for (let k = 1; k < randi(4, 6); k++) {
-    const up = k % 2 === 1;
-    pts.push([x + k * size * 0.45, up ? y - size * rand(0.8, 1.3) : y - rand(0, 1)]);
-  }
-  pushB(pts);
+  for (let k = 1; k < randi(4, 6); k++) pts.push([x + k * size * 0.45, k % 2 ? y - size * rand(0.8, 1.3) : y - rand(0, 1)]);
+  bPool.push(asB(pts));
 }
-// Pine branch lines.
-for (const { x, base, h, w } of pines) {
-  for (let k = 0; k < randi(2, 4); k++) {
-    const y = base - h * rand(0.15, 0.8);
-    const side = rnd() < 0.5 ? -1 : 1;
-    pushB([[x, y], [x + side * w * 0.35, y + rand(3, 6)], [x + side * w * 0.6, y + rand(6, 10)]]);
+
+// A few branch lines inside the oak crowns.
+for (const { x, r, cy } of oaks) {
+  for (let k = 0; k < 2; k++) {
+    const side = k ? 1 : -1;
+    bPool.push(asB([[x, cy + r * 0.7], [x + side * r * 0.35, cy + r * 0.2], [x + side * r * 0.6, cy - r * 0.1]]));
   }
 }
 
 // ---------------------------------------------------------------- tier c: hatching
 
-/** Region generators: each returns a hatch for one random spot in its region, or false. */
+/** Region generators: each returns one hatch for a random spot in its region, or null. */
 const REGIONS = [
   {
-    share: 0.35, // the front range: slope hatching, densest just under the ridge and on shadow faces
+    share: 0.38, // the mountain face: diagonal strokes, densest just under the crest
     make: () => {
-      const x = rand(-10, 800);
-      const top = frontRidge(x);
-      const depth = mountainBase(x) - top;
-      if (depth < 6) return false;
-      const y = top + 3 + depth * Math.pow(rnd(), 1.8);
-      const s = slope(frontRidge, x);
-      const shadow = s > 0;
-      if (!shadow && rnd() < 0.62) return false;
-      const angle = Math.atan2(1, s > 0 ? 0.55 : -0.55) + rand(-0.15, 0.15);
-      hatch("c", [x, y], angle, rand(9, 22));
-      return true;
+      const x = rand(-10, 1610);
+      const top = ridge(x);
+      const depth = hill1(x) - top;
+      if (depth < 8) return null;
+      const y = top + 3 + depth * Math.pow(rnd(), 1.7);
+      if (nearIcons(x, y) && rnd() < 0.75) return null;
+      const s = slope(ridge, x);
+      if (s < 0 && rnd() < 0.45) return null; // faces that rise to the right catch more light
+      return hatch([x, y], Math.atan2(1, s > 0 ? 0.55 : -0.55) + rand(-0.15, 0.15), rand(9, 20));
     },
   },
   {
-    share: 0.08, // the back range: lighter, sparser
+    share: 0.15, // the far foothills: short strokes along the hill
     make: () => {
-      const x = rand(0, 1040);
-      const top = backRidge(x);
-      const bottom = Math.min(frontRidge(x), WATER);
-      if (bottom - top < 6) return false;
-      const y = top + 2 + (bottom - top) * Math.pow(rnd(), 1.4);
-      hatch("c", [x, y], Math.atan2(1, slope(backRidge, x) > 0 ? 0.7 : -0.7), rand(7, 15));
-      return true;
+      const x = rand(-10, 1610);
+      const y = hill1(x) + 3 + (hill2(x) - hill1(x) - 6) * Math.pow(rnd(), 1.4);
+      if (nearIcons(x, y) && rnd() < 0.75) return null;
+      return hatch([x, y], Math.atan(slope(hill1, x)) + rand(-0.12, 0.12), rand(8, 16));
     },
   },
   {
-    share: 0.21, // water: near-horizontal, denser at the far shore and in the mountains' reflection
+    share: 0.14, // the near foothills: longer strokes along the hill, some grass
     make: () => {
-      const y = WATER + 3 + 110 * Math.pow(rnd(), 1.7);
-      const x = rand(-10, shoreEdge(y) - 4);
-      if (y > nearBank(x) - 3) return false;
-      const reflection = x < 800 && y - WATER < (WATER - frontRidge(x)) * 0.32;
-      if (!reflection && rnd() < 0.45) return false;
-      const len = reflection ? rand(8, 18) : rand(14, 34);
-      if (x + len > shoreEdge(y) - 3) return false;
-      hatch("c", [x, y], rand(-0.05, 0.05), len);
-      return true;
+      const x = rand(-10, 1610);
+      const bottom = Math.min(foreground(x), H);
+      const y = hill2(x) + 3 + (bottom - hill2(x) - 6) * Math.pow(rnd(), 1.3);
+      if (y > bottom - 3) return null;
+      if (rnd() < 0.3) return hatch([x, y], -Math.PI / 2 + rand(-0.35, 0.35), rand(5, 9));
+      return hatch([x, y], Math.atan(slope(hill2, x)) + rand(-0.12, 0.12), rand(12, 24));
     },
   },
   {
-    share: 0.15, // pine foliage: scribbly loops
+    share: 0.13, // the foreground: upright grass ticks, longer nearer the viewer
     make: () => {
-      const { x, base, h, w } = pines[randi(0, pines.length - 1)];
-      const t = rand(0.12, 0.92);
-      const half = w * t * 0.9;
-      const px = x + rand(-half, half * 0.6);
-      hatch("c", [px, base - h + h * t * 0.86], rand(0, Math.PI * 2), rand(5, 10), true);
-      return true;
+      const x = rand(-10, 1610);
+      const top = foreground(x);
+      if (top > H - 6) return null;
+      const y = top + 3 + (H - top - 4) * Math.pow(rnd(), 0.8);
+      return hatch([x, y], -Math.PI / 2 + rand(-0.4, 0.4), 5 + ((y - 440) / 100) * 8);
     },
   },
   {
-    share: 0.06, // rocks: loops on the shaded right side
+    share: 0.2, // oak crowns: scribbly loops, denser on the lower, shaded side
     make: () => {
-      const { x, y, rx, ry } = rocks[randi(0, rocks.length - 1)];
-      const px = x + rx * rand(-0.2, 0.85);
-      const py = y - ry * rand(0.05, 0.75);
-      hatch("c", [px, py], rand(0, Math.PI * 2), rand(4, 8), true);
-      return true;
-    },
-  },
-  {
-    share: 0.1, // right-bank ground: grass ticks and strokes that follow the slope
-    make: () => {
-      const x = rand(1035, 1600);
-      const y = rightShore(x) + 4 + (H - rightShore(x) - 8) * Math.pow(rnd(), 1.2);
-      if (!onLand(x, y)) return false;
-      if (rnd() < 0.8) hatch("c", [x, y], -Math.PI / 2 + rand(-0.4, 0.4), rand(5, 11));
-      else hatch("c", [x, y], Math.atan(slope(rightShore, x)) + rand(-0.1, 0.1), rand(10, 20));
-      return true;
-    },
-  },
-  {
-    share: 0.05, // the near bank and foreground grass ticks
-    make: () => {
-      const x = rand(-10, shoreEdge(500) - 10);
-      const y = nearBank(x) + 3 + (H - nearBank(x) - 6) * Math.pow(rnd(), 2);
-      if (x > shoreEdge(y) - 4) return false;
-      hatch("c", [x, y], -Math.PI / 2 + rand(-0.35, 0.35), rand(5, 13));
-      return true;
+      const { x, r, cy } = oaks[randi(0, oaks.length - 1)];
+      const a = rand(0, Math.PI * 2);
+      const rr = r * Math.sqrt(rnd()) * 0.95;
+      const p = [x + Math.cos(a) * rr * 1.3, cy + Math.abs(Math.sin(a)) * rr * (rnd() < 0.7 ? 1 : -1)];
+      return hatch(p, rand(0, Math.PI * 2), rand(4, 8), true);
     },
   },
 ];
@@ -415,13 +444,9 @@ const REGIONS = [
 const cPool = [];
 for (const region of REGIONS) {
   const want = Math.round(region.share * OPTS.c);
-  let made = 0;
-  for (let guard = 0; made < want && guard < want * 40; guard++) {
-    const before = strokes.length;
-    if (region.make()) {
-      cPool.push(strokes.pop());
-      made++;
-    } else strokes.length = before;
+  for (let made = 0, guard = 0; made < want && guard < want * 40; guard++) {
+    const s = region.make();
+    if (s && !s.pts.some(hidden)) (cPool.push(s), made++);
   }
 }
 
@@ -434,10 +459,11 @@ const shuffle = (arr) => {
   }
   return arr;
 };
-const tierA = strokes.filter((s) => s.tier === "a").sort((p, q) => lengthOf(q.pts) - lengthOf(p.pts));
+const tierA = strokes.filter((s) => s.tier === "a");
 const chosen = {
-  a: tierA.slice(0, OPTS.a), // keep the longest contours if asked for fewer
-  b: shuffle(bPool).slice(0, OPTS.b),
+  // Keep the longest contours if asked for fewer than the scene has.
+  a: tierA.length > OPTS.a ? [...tierA].sort((p, q) => lengthOf(q.pts) - lengthOf(p.pts)).slice(0, OPTS.a) : tierA,
+  b: [...bMust, ...shuffle(bPool)].slice(0, Math.max(OPTS.b, bMust.length)),
   c: shuffle(cPool).slice(0, OPTS.c),
 };
 
@@ -479,16 +505,18 @@ function pathData({ pts, kind }) {
   return `${d}l${rel(last, cur)}`;
 }
 
+// Tiers overlap in time: outlines first, then the hatching sweeps left to right behind them.
 const WINDOWS = { a: [0, 5.7], b: [1.2, 8.2], c: [2.4, 9.2] };
 const ordered = [];
 for (const tier of ["a", "b", "c"]) {
-  const list = chosen[tier].sort((p, q) => Math.min(...p.pts.map((v) => v[0])) - Math.min(...q.pts.map((v) => v[0])));
+  const minX = (s) => Math.min(...s.pts.map((v) => v[0]));
+  const list = [...chosen[tier]].sort((p, q) => minX(p) - minX(q));
   const [from, to] = WINDOWS[tier];
   list.forEach((s, i) => {
     s.d = from + ((to - from) * i) / Math.max(1, list.length - 1);
     s.t = Math.min(0.8, Math.max(0.1, lengthOf(s.pts) / 160));
     s.w = rand(0.73, 1.23);
-    s.o = rand(0.36, 1.1);
+    s.o = s.faint ? rand(0.3, 0.45) : rand(0.36, 1.1);
     ordered.push(s);
   });
 }
@@ -512,7 +540,8 @@ const counts = { a: chosen.a.length, b: chosen.b.length, c: chosen.c.length };
 writeFileSync(
   OPTS.out,
   `// Generated by scripts/generate-landscape.mjs (seed ${OPTS.seed}). Do not edit by hand.\n` +
-    `// Strokes: a ${counts.a}, b ${counts.b}, c ${counts.c}. Ids are written as "@N"; the component swaps "@" for a per-instance prefix.\n` +
+    `// Mission Peak at night. Strokes: a ${counts.a}, b ${counts.b}, c ${counts.c}.\n` +
+    `// Ids are written as "@N"; the component swaps "@" for a per-instance prefix.\n` +
     `export const LANDSCAPE_SVG = ${JSON.stringify(svg)};\n`,
 );
 console.log(

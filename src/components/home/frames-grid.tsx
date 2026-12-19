@@ -80,7 +80,7 @@ function Lightbox({
       aria-modal="true"
       aria-label={frame.caption}
       onClick={() => onChange(null)}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black p-4"
+      className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-black p-4"
     >
       <button type="button" aria-label="Close" onClick={() => onChange(null)} className={`absolute right-4 top-4 ${control}`}>
         <X className="h-5 w-5" />

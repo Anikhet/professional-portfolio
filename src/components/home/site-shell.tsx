@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { portfolioData } from "@/data/portfolio";
 import { NAV, type NavHref } from "@/data/site";
 import ThemeButton from "@/components/home/theme-button";
+import SiteFooter from "@/components/home/site-footer";
 
 /** Layout for every page except the homepage: name back to home, nav, theme toggle, then the page. */
 export default function SiteShell({
@@ -14,14 +15,15 @@ export default function SiteShell({
 }: {
   title: string;
   description?: ReactNode;
-  active: NavHref;
+  /** The nav item to mark as the current page, if any. */
+  active?: NavHref;
   children: ReactNode;
 }) {
   const { profile } = portfolioData;
 
   return (
-    <div className="min-h-screen text-[15px]">
-      <main className="mx-auto max-w-[44rem] px-5 pb-20 pt-10 sm:pt-14">
+    <div className="flex min-h-screen flex-col text-[0.95rem]">
+      <main className="mx-auto w-full max-w-[44rem] flex-1 px-5 pt-10 sm:pt-14">
         <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <Link href="/" className="group flex items-center gap-2.5 font-medium">
             <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full">
@@ -53,10 +55,8 @@ export default function SiteShell({
 
         <div className="mt-10">{children}</div>
 
-        <footer className="mt-20 text-xs text-[var(--muted)]">
-          {profile.name} · {profile.location}
-        </footer>
       </main>
+      <SiteFooter />
     </div>
   );
 }
